@@ -173,6 +173,7 @@ MbppPlus*.gz
 evalplus/_version.py
 *mbpp.json
 *.jsonl
+!evalplus/data/*.jsonl
 *.json
 *.png
 *.pdf
