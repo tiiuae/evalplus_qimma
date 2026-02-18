@@ -18,17 +18,9 @@ MBPP_OVERRIDE_PATH = os.environ.get("MBPP_OVERRIDE_PATH", None)
 
 
 def _ready_mbpp_plus_path(mini=False, noextreme=False, version="default") -> str:
-    assert mini is False, "Mini version of MBPP+ is not available yet."
-
-    if MBPP_OVERRIDE_PATH:
-        return MBPP_OVERRIDE_PATH
-
-    version = MBPP_PLUS_VERSION if version == "default" else version
-
-    url, plus_path = get_dataset_metadata("MbppPlus", version, mini, noextreme)
-    make_cache(url, plus_path)
-
-    return plus_path
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    mbpp_path = os.path.join(BASE_DIR, "mbppplus.jsonl")
+    return mbpp_path
 
 
 def mbpp_serialize_inputs(task_id: str, inputs: list) -> list:
@@ -182,6 +174,9 @@ def get_mbpp_plus(
     err_incomplete=True, mini=False, noextreme=False, version="default"
 ) -> Dict[str, Dict]:
     plus_path = _ready_mbpp_plus_path(mini=mini, noextreme=noextreme, version=version)
+    print("="*50)
+    print("check path", plus_path)
+    print("="*50)
     plus = {task["task_id"]: task for task in stream_jsonl(plus_path)}
     for task_id, task in plus.items():
         task["base_input"] = mbpp_deserialize_inputs(task_id, task["base_input"])

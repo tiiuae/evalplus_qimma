@@ -16,15 +16,8 @@ HUMANEVAL_OVERRIDE_PATH = os.environ.get("HUMANEVAL_OVERRIDE_PATH", None)
 
 
 def _ready_human_eval_plus_path(mini=False, noextreme=False, version="default") -> str:
-    if HUMANEVAL_OVERRIDE_PATH:
-        return HUMANEVAL_OVERRIDE_PATH
-
-    version = HUMANEVAL_PLUS_VERSION if version == "default" else version
-    url, plus_path = get_dataset_metadata(
-        "HumanEvalPlus", HUMANEVAL_PLUS_VERSION, mini, noextreme
-    )
-    make_cache(url, plus_path)
-
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    plus_path = os.path.join(BASE_DIR, "HumanEval.jsonl")
     return plus_path
 
 
