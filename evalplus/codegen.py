@@ -219,8 +219,8 @@ def run_codegen(
     os.makedirs(os.path.join(root, dataset), exist_ok=True)
 
     # Model instructions
-    instruction_prefix = "Please provide a self-contained Python script that solves the following problem in a markdown code block:"
-    response_prefix = "Below is a Python script with a self-contained function that solves the problem and passes corresponding tests:"
+    instruction_prefix = "يرجى تقديم برنامج Python مستقل يحل المشكلة التالية داخل كتلة تعليمات برمجية بتنسيق Markdown:"
+    response_prefix = "فيما يلي برنامج Python يحتوي على دالة مستقلة تحل المشكلة وتجتاز الاختبارات التالية:"
 
     if evalperf_type == "perf-instruct":
         instruction_prefix = "Please provide an efficient and self-contained Python script that solves the following problem in a markdown code block:"
