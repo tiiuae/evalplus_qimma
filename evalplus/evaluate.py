@@ -136,7 +136,7 @@ def evaluate(
     mini: bool = False,
     noextreme: bool = False,
     version: str = "default",
-    output_file: Optional[str] = None,
+    output_dir: Optional[str] = None,
     gguf_file: Optional[str] = None,
     num_ctx: Optional[int] = None,
     **model_kwargs,
@@ -163,28 +163,33 @@ def evaluate(
                 dataset=dataset,
                 gguf_file=gguf_file,
                 num_ctx=num_ctx,
+                root=output_dir,
                 **model_kwargs,
             )
         assert samples is not None, "No samples provided"
 
         n_workers = parallel or max(1, multiprocessing.cpu_count() // 2)
+        cur_time = datetime.now().strftime("%Y-%m-%dT%H-%M-%S.%f")
+        # if os.path.isdir(samples):
 
-        if os.path.isdir(samples):
-            result_path = os.path.join(samples, "eval_results.json")
-        else:
-            assert samples.endswith(".jsonl")
-            # legacy compatibility
-            if os.path.exists(samples.replace(".jsonl", "_eval_results.json")):
-                result_path = samples.replace(".jsonl", "_eval_results.json")
-            else:
-                result_path = samples.replace(".jsonl", ".eval_results.json")
+        output_dir = output_dir + "/" + model_name
+        os.makedirs(output_dir, exist_ok=True)
 
-        # if output_file is not None:
-        #     result_path = output_file
+        details_path = os.path.join(output_dir, f"details_qimma-{dataset}|0_{cur_time}.json")
+        # else:
+        #     assert samples.endswith(".jsonl")
+        #     # legacy compatibility
+        #     if os.path.exists(samples.replace(".jsonl", "_eval_results.json")):
+        #         details_path = samples.replace(".jsonl", "_eval_results.json")
+        #     else:
+        #         details_path = samples.replace(".jsonl", ".eval_results.json")
 
-        if os.path.isfile(result_path) and not i_just_wanna_run:
-            print(f"Load from previous results from {result_path}")
-            with open(result_path, "r") as f:
+        # if output_dir is not None:
+        #     details_path = output_dir
+
+        if os.path.isfile(details_path) and not i_just_wanna_run:
+            print(f"Load from previous results from {details_path}")
+            with open(details_path, "r") as f:
                 results = json.load(f)
 
             results = compatible_eval_result(results)
@@ -362,26 +367,26 @@ def evaluate(
             results["pass_at_k"]["plus"] = pass_at_k
             output['results'][dataset][f'{dataset}+'] = pass_at_k['pass@1']
         # save results
-        if os.path.isfile(result_path) and i_just_wanna_run:
+        if os.path.isfile(details_path) and i_just_wanna_run:
             decision = "y"
             # while decision.lower() not in ["y", "n"]:
-                # print(f"{result_path} already exists. Press [Y/N] to overwrite or exit...")
+                # print(f"{details_path} already exists. Press [Y/N] to overwrite or exit...")
                 # decision = input()
 
             if decision.lower() == "y":
                 # mv the file to a backup
-                new_path = result_path + ".bak"
+                new_path = details_path + ".bak"
                 while os.path.isfile(new_path):
                     new_path += ".bak"
-                os.rename(result_path, new_path)
-                print(f"Backup {result_path} to {new_path}")
+                os.rename(details_path, new_path)
+                print(f"Backup {details_path} to {new_path}")
 
-        if not os.path.isfile(result_path):
-            with open(result_path, "w") as f:
+        if not os.path.isfile(details_path):
+            with open(details_path, "w") as f:
                 json.dump(results, f)
 
         # ---- Save summary metrics separately ----
-        metrics_path = result_path.replace(".json", "_metrics.json")
+        metrics_path = details_path.replace(".json", "_metrics.json")
 
         metrics_summary = {
             "dataset": dataset,
@@ -394,8 +399,11 @@ def evaluate(
         #     json.dump(metrics_summary, f, indent=2)
 
         print(f"Saved metrics summary to {metrics_path}")
-    now = datetime.now().strftime("%Y-%m-%dT%H-%M-%S.%f")
-    output_file = os.path.join(output_file, f"code_{now}.json")
+    # now = datetime.now().strftime("%Y-%m-%dT%H-%M-%S.%f")
+    output_file = os.path.join(output_dir, f"results_qimma-mbpp|0_{cur_time}.json")
+    with open(output_file, 'w') as fp:
+        json.dump(output, fp, indent = 4, ensure_ascii=False)
+    output_file = os.path.join(output_dir, f"results_qimma-evalplus|0_{cur_time}.json")
     with open(output_file, 'w') as fp:
         json.dump(output, fp, indent = 4, ensure_ascii=False)
 
