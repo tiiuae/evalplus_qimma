@@ -42,7 +42,7 @@ class VllmDecoder(DecoderBase):
             self.eos += extra_eos_for_direct_completion(dataset)
         else:
             self.eos += ["\n```\n"]
-        self.llm = LLM(model=name, max_model_len=2048, **kwargs)
+        self.llm = LLM(model=name, max_model_len=2048, gpu_memory_utilization=0.92, **kwargs)
 
     def is_direct_completion(self) -> bool:
         return self.force_base_prompt or self.tokenizer.chat_template is None
