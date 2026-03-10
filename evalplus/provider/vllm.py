@@ -30,7 +30,8 @@ class VllmDecoder(DecoderBase):
             "trust_remote_code": self.trust_remote_code,
             "enable_prefix_caching": enable_prefix_caching,
             "enable_chunked_prefill": enable_chunked_prefill,
-            "language_model_only": True
+            "language_model_only": True,
+            "enforce_eager": True,
         }
 
         self.force_base_prompt = force_base_prompt
