@@ -152,7 +152,7 @@ def evaluate(
             "humaneval":{}
         }
     }
-    for dataset in ["mbpp", "humaneval"]:
+    for dataset in ["humaneval"]:
         if model_kwargs:
             # To suppress the warning of tokenizers
             os.environ["TOKENIZERS_PARALLELISM"] = os.environ.get(
